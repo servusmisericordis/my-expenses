@@ -91,6 +91,120 @@
     .stat-val { font-size: 16px; }
   }
 </style>
+  <style>
+  .delete-backdrop {
+    align-items: center;
+    padding: 20px;
+    z-index: 150;
+  }
+  .delete-modal {
+    max-width: 380px;
+    text-align: center;
+    padding: 22px 18px 18px;
+    animation: delPop 0.16s ease-out;
+  }
+  @keyframes delPop {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .delete-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: #fb7185;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+  .delete-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .delete-desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .del-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    text-align: right;
+  }
+  .del-preview-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .del-preview-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .del-preview-cat {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .del-preview-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .del-preview-amt {
+    font-size: 14px;
+    font-weight: 800;
+    direction: ltr;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .del-preview-amt.plus { color: #34d399; }
+  .del-preview-amt.minus { color: #fb7185; }
+  .delete-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-del-cancel,
+  .btn-del-confirm {
+    flex: 1;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+  }
+  .btn-del-cancel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-del-cancel:hover { background: #263147; }
+  .btn-del-confirm {
+    background: #e11d48;
+    border: 1px solid #f43f5e;
+    color: #ffffff;
+  }
+  .btn-del-confirm:hover { background: #be123c; }
+</style>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -1144,6 +1258,19 @@
     </div>
   </div>
 
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop delete-backdrop" id="deleteModalBackdrop">
+    <div class="modal delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="delete-icon-wrap">🗑️</div>
+      <h3 class="delete-title" id="deleteModalTitle">تأكيد حذف العملية</h3>
+      <p class="delete-desc">هل أنت متأكد من حذف هذه العملية؟ لا يمكن التراجع بعد الحذف.</p>
+      <div class="del-preview" id="deletePreview"></div>
+      <div class="delete-actions">
+        <button type="button" class="btn-del-cancel" id="btnCancelDelete">إلغاء</button>
+        <button type="button" class="btn-del-confirm" id="btnConfirmDelete">حذف العملية</button>
+      </div>
+    </div>
+  </div>
   <script>
     // ضع هنا رابط Web App الذي نسخته من Google Apps Script (ينتهي بـ /exec)
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNInM-Lylq-5w3nqnm-TC8ULAlPezvs4mwm9QcTrNJtxw1jBSO_-0xqZtuBfkE2z8b/exec';
@@ -1662,15 +1789,64 @@
       flushQueue();
     }
 
-    function handleDelete(id) {
-      if (!confirm('هل تريد حذف هذه العملية؟')) return;
-      state.transactions = state.transactions.filter(t => t.id !== id);
+    let pendingDeleteId = null;
+
+    function openDeleteModal(id) {
+      const tx = state.transactions.find(t => String(t.id) === String(id));
+      if (!tx) return;
+      pendingDeleteId = tx.id;
+
+      const meta = CAT_META[tx.category] || CAT_META['المصرف الشخصي'];
+      const isPlus = Number(tx.balanceEffect) > 0;
+      const previewEl = document.getElementById('deletePreview');
+      const amtText = state.privacy ? '•••••• د.ع' : ((isPlus ? '+' : '-') + fmtIQD(tx.amount));
+      const noteRaw = String(tx.note || '').replace(/\s+/g, ' ').trim();
+      const noteShort = noteRaw ? (noteRaw.length > 40 ? noteRaw.slice(0, 40) + '...' : noteRaw) : '';
+
+      previewEl.innerHTML = `
+        <div class="del-preview-main">
+          <div class="tx-icon" style="background:${meta.bg};color:${meta.color};">${meta.icon}</div>
+          <div class="del-preview-info">
+            <div class="del-preview-cat">${escapeHtml(tx.category || '')}</div>
+            <div class="del-preview-meta">${escapeHtml(tx.date || '')}${noteShort ? ' • ' + escapeHtml(noteShort) : ''}</div>
+          </div>
+        </div>
+        <div class="del-preview-amt ${isPlus ? 'plus' : 'minus'}">${amtText}</div>
+      `;
+
+      document.getElementById('deleteModalBackdrop').classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModalBackdrop').classList.remove('open');
+    }
+
+    function confirmDeleteTransaction() {
+      if (!pendingDeleteId) return;
+      const id = pendingDeleteId;
+      closeDeleteModal();
+
+      state.transactions = state.transactions.filter(t => String(t.id) !== String(id));
       state.pending.push({ action: 'delete', id });
       saveLocal();
       render();
       showToast('تم الحذف ✓');
       flushQueue();
     }
+
+    function handleDelete(id) {
+      openDeleteModal(id);
+    }
+
+    document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
+    document.getElementById('btnConfirmDelete').addEventListener('click', confirmDeleteTransaction);
+    document.getElementById('deleteModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'deleteModalBackdrop') closeDeleteModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDeleteModal();
+    });
 
     // Event Listeners
     document.getElementById('btnUnlock').addEventListener('click', handleUnlock);
