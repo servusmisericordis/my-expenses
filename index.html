@@ -1098,6 +1098,22 @@
   }
   .hidden-el { display: none !important; }
 </style>
+  <style>
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-card.stat-wide {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 780px) {
+    .stats-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .stat-card.stat-wide {
+      grid-column: auto;
+    }
+  }
+</style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -1197,22 +1213,31 @@
         <div class="stat-note" id="noteGiving">هذا الشهر</div>
       </div>
 
-      <div class="stat-card" data-filter="الإدِّخار">
+      <div class="stat-card" data-filter="ديون عليّ">
+        <div class="stat-head">
+          <span class="stat-name">ديون عليّ</span>
+          <span class="stat-badge" style="background:rgba(244,63,94,0.16);color:#f43f5e;">💳</span>
+        </div>
+        <div class="stat-val" id="valDebtsOwed">0 د.ع</div>
+        <div class="stat-note" id="noteDebtsOwed">المتبقي عليك: 0 د.ع</div>
+      </div>
+
+      <div class="stat-card" data-filter="ديون أقرضتها">
+        <div class="stat-head">
+          <span class="stat-name">ديون أقرضتها</span>
+          <span class="stat-badge" style="background:rgba(168,85,247,0.16);color:#a855f7;">📤</span>
+        </div>
+        <div class="stat-val" id="valDebtsLent">0 د.ع</div>
+        <div class="stat-note" id="noteDebtsLent">المتبقي لك: 0 د.ع</div>
+      </div>
+
+      <div class="stat-card stat-wide" data-filter="الإدِّخار">
         <div class="stat-head">
           <span class="stat-name">الإدِّخار</span>
           <span class="stat-badge" style="background:rgba(56,189,248,0.16);color:#38bdf8;">🏦</span>
         </div>
         <div class="stat-val" id="valSavings">0 د.ع</div>
-        <div class="stat-note" id="noteSavings">الإجمالي المدّخر</div>
-      </div>
-
-      <div class="stat-card" data-filter="الديون">
-        <div class="stat-head">
-          <span class="stat-name">الديون</span>
-          <span class="stat-badge" style="background:rgba(244,63,94,0.16);color:#f43f5e;">⚖️</span>
-        </div>
-        <div class="stat-val" id="valDebts">0 د.ع</div>
-        <div class="stat-note" id="noteDebts">حركة الفترة</div>
+        <div class="stat-note" id="noteSavings">هذا الشهر • الإجمالي: 0 د.ع</div>
       </div>
     </section>
 
@@ -1244,8 +1269,9 @@
           <button class="chip active" data-cat="الكل">الكل</button>
           <button class="chip" data-cat="المصرف الشخصي">المصرف الشخصي</button>
           <button class="chip" data-cat="العطاء">العطاء</button>
+          <button class="chip" data-cat="ديون عليّ">ديون عليّ</button>
+          <button class="chip" data-cat="ديون أقرضتها">ديون أقرضتها</button>
           <button class="chip" data-cat="الإدِّخار">الإدِّخار</button>
-          <button class="chip" data-cat="الديون">الديون</button>
           <button class="chip" data-cat="الرصيد الحالي">الرصيد الحالي</button>
         </div>
 
@@ -1270,11 +1296,11 @@
         <div class="cat-picker" id="catPicker">
           <button type="button" class="cat-opt selected" data-cat="المصرف الشخصي">🛒 المصرف الشخصي</button>
           <button type="button" class="cat-opt" data-cat="العطاء">🤝 العطاء</button>
+          <button type="button" class="cat-opt" data-cat="ديون عليّ">💳 ديون عليّ</button>
+          <button type="button" class="cat-opt" data-cat="ديون أقرضتها">📤 ديون أقرضتها</button>
           <button type="button" class="cat-opt" data-cat="الإدِّخار">🏦 الإدِّخار</button>
-          <button type="button" class="cat-opt" data-cat="الديون">⚖️ الديون</button>
-          <button type="button" class="cat-opt full-row" data-cat="الرصيد الحالي">💵 تغذية الرصيد الحالي (دخل / رصيد افتتاحي)</button>
+          <button type="button" class="cat-opt" data-cat="الرصيد الحالي">💵 تغذية الرصيد</button>
         </div>
-      </div>
 
       <div class="field" id="subTypeBox" style="display:none;">
         <label id="subTypeLabel">نوع العملية</label>
@@ -1363,6 +1389,8 @@
       'المصرف الشخصي': { icon: '🛒', color: '#f59e0b', bg: 'rgba(245,158,11,0.16)' },
       'العطاء':         { icon: '🤝', color: '#10b981', bg: 'rgba(16,185,129,0.16)' },
       'الإدِّخار':      { icon: '🏦', color: '#38bdf8', bg: 'rgba(56,189,248,0.16)' },
+      'ديون عليّ':      { icon: '💳', color: '#f43f5e', bg: 'rgba(244,63,94,0.16)' },
+      'ديون أقرضتها':   { icon: '📤', color: '#a855f7', bg: 'rgba(168,85,247,0.16)' },
       'الديون':         { icon: '⚖️', color: '#f43f5e', bg: 'rgba(244,63,94,0.16)' },
       'الرصيد الحالي':  { icon: '💵', color: '#6366f1', bg: 'rgba(99,102,241,0.18)' }
     };
@@ -1375,13 +1403,36 @@
         { label: 'إيداع في الإدّخار (يُخصم من الرصيد)', sign: -1 },
         { label: 'سحب من الإدّخار (يعود للرصيد)', sign: 1 }
       ],
-      'الديون': [
+      'ديون عليّ': [
         { label: 'سداد دين عليّ (يُخصم)', sign: -1 },
-        { label: 'أقرضتُ غيري (دين لي)', sign: -1 },
-        { label: 'استرداد دين لي (يُضاف)', sign: 1 },
         { label: 'اقترضتُ مبلغاً (دين عليّ)', sign: 1 }
+      ],
+      'ديون أقرضتها': [
+        { label: 'أقرضتُ غيري (دين لي)', sign: -1 },
+        { label: 'استرداد دين لي (يُضاف)', sign: 1 }
       ]
     };
+
+    function getDebtKind(t) {
+      const cat = String(t.category || '');
+      const sub = String(t.subType || '');
+      if (cat === 'ديون عليّ' || cat === 'ديون علي') return 'owed_by_me';
+      if (cat === 'ديون أقرضتها' || cat === 'ديون لي') return 'owed_to_me';
+      if (cat === 'الديون') {
+        if (sub.includes('اقترضت') || sub.includes('سداد') || sub.includes('عليّ') || sub.includes('علي')) {
+          return 'owed_by_me';
+        }
+        return 'owed_to_me';
+      }
+      return null;
+    }
+
+    function getDisplayCategory(t) {
+      const kind = getDebtKind(t);
+      if (kind === 'owed_by_me') return 'ديون عليّ';
+      if (kind === 'owed_to_me') return 'ديون أقرضتها';
+      return String(t.category || 'المصرف الشخصي');
+    }
 
     const MONTHS_AR = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -1957,58 +2008,81 @@
       let debtBorrowed = 0, debtRepaid = 0, debtLent = 0, debtCollected = 0;
 
       state.transactions.forEach(t => {
-        currentBalance += Number(t.balanceEffect) || 0;
+        const amt = Number(t.amount) || 0;
+        const eff = Number(t.balanceEffect) || 0;
+        currentBalance += eff;
+
         if (t.category === 'الإدِّخار') {
-          totalSavings += (Number(t.balanceEffect) < 0 ? Number(t.amount) : -Number(t.amount));
+          totalSavings += (eff < 0 ? amt : -amt);
         }
-        if (t.category === 'الديون') {
-          if (t.subType.includes('اقترضت')) debtBorrowed += t.amount;
-          else if (t.subType.includes('سداد')) debtRepaid += t.amount;
-          else if (t.subType.includes('أقرضت')) debtLent += t.amount;
-          else if (t.subType.includes('استرداد')) debtCollected += t.amount;
+
+        const debtKind = getDebtKind(t);
+        if (debtKind === 'owed_by_me') {
+          if (String(t.subType || '').includes('سداد') || eff < 0) debtRepaid += amt;
+          else debtBorrowed += amt;
+        } else if (debtKind === 'owed_to_me') {
+          if (String(t.subType || '').includes('استرداد') || eff > 0) debtCollected += amt;
+          else debtLent += amt;
         }
       });
 
       const scoped = getScopedTransactions();
-      let pPersonal = 0, pGiving = 0, pSavingsOut = 0, pDebtsOut = 0;
+      let pPersonal = 0, pGiving = 0, pSavingsOut = 0, pSavingsNet = 0, pDebtRepaid = 0, pDebtLent = 0;
 
       scoped.forEach(t => {
-        if (t.category === 'المصرف الشخصي') pPersonal += t.amount;
-        else if (t.category === 'العطاء') pGiving += t.amount;
-        else if (t.category === 'الإدِّخار' && t.balanceEffect < 0) pSavingsOut += t.amount;
-        else if (t.category === 'الديون' && t.balanceEffect < 0) pDebtsOut += t.amount;
+        const amt = Number(t.amount) || 0;
+        const eff = Number(t.balanceEffect) || 0;
+        const debtKind = getDebtKind(t);
+
+        if (t.category === 'المصرف الشخصي') {
+          pPersonal += amt;
+        } else if (t.category === 'العطاء') {
+          pGiving += amt;
+        } else if (t.category === 'الإدِّخار') {
+          if (eff < 0) {
+            pSavingsOut += amt;
+            pSavingsNet += amt;
+          } else {
+            pSavingsNet -= amt;
+          }
+        } else if (debtKind === 'owed_by_me' && eff < 0) {
+          pDebtRepaid += amt;
+        } else if (debtKind === 'owed_to_me' && eff < 0) {
+          pDebtLent += amt;
+        }
       });
+
+      const owedByMe = Math.max(0, debtBorrowed - debtRepaid);
+      const owedToMe = Math.max(0, debtLent - debtCollected);
+      const periodLabel = state.allTime ? 'الإجمالي الكلي' : 'هذا الشهر';
 
       document.getElementById('valBalance').textContent = fmtIQD(currentBalance);
       document.getElementById('valPersonal').textContent = fmtIQD(pPersonal);
       document.getElementById('valGiving').textContent = fmtIQD(pGiving);
-      document.getElementById('valSavings').textContent = fmtIQD(totalSavings);
-      document.getElementById('valDebts').textContent = fmtIQD(pDebtsOut);
+      document.getElementById('valDebtsOwed').textContent = fmtIQD(pDebtRepaid);
+      document.getElementById('valDebtsLent').textContent = fmtIQD(pDebtLent);
+      document.getElementById('valSavings').textContent = fmtIQD(state.allTime ? totalSavings : pSavingsNet);
 
-      const periodLabel = state.allTime ? 'الإجمالي الكلي' : 'هذا الشهر';
       document.getElementById('notePersonal').textContent = periodLabel;
       document.getElementById('noteGiving').textContent = periodLabel;
-      document.getElementById('noteSavings').textContent = `أُضيف ${periodLabel}: ${fmtIQD(pSavingsOut)}`;
-
-      const owedByMe = Math.max(0, debtBorrowed - debtRepaid);
-      const owedToMe = Math.max(0, debtLent - debtCollected);
-      if (owedByMe > 0 || owedToMe > 0) {
-        document.getElementById('noteDebts').textContent = `عليك: ${fmtIQD(owedByMe)} | لك: ${fmtIQD(owedToMe)}`;
-      } else {
-        document.getElementById('noteDebts').textContent = `المسدّد والمُقرَض (${periodLabel})`;
-      }
+      document.getElementById('noteDebtsOwed').textContent = `سداد ${periodLabel} • المتبقي عليك: ${fmtIQD(owedByMe)}`;
+      document.getElementById('noteDebtsLent').textContent = `أُقرض ${periodLabel} • المتبقي لك: ${fmtIQD(owedToMe)}`;
+      document.getElementById('noteSavings').textContent = state.allTime
+        ? 'الإجمالي الكلي المدّخر'
+        : `إدّخار هذا الشهر • الإجمالي الكلي: ${fmtIQD(totalSavings)}`;
 
       renderDonut([
         { name: 'المصرف الشخصي', val: pPersonal, color: '#f59e0b' },
         { name: 'العطاء', val: pGiving, color: '#10b981' },
         { name: 'الإدِّخار', val: pSavingsOut, color: '#38bdf8' },
-        { name: 'الديون', val: pDebtsOut, color: '#f43f5e' }
+        { name: 'ديون عليّ (سداد)', val: pDebtRepaid, color: '#f43f5e' },
+        { name: 'ديون أقرضتها', val: pDebtLent, color: '#a855f7' }
       ]);
 
       const q = state.search.trim().toLowerCase();
       const filtered = scoped
-        .filter(t => state.filterCat === 'الكل' || t.category === state.filterCat)
-        .filter(t => !q || (t.note || '').toLowerCase().includes(q) || (t.subType || '').toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q))
+        .filter(t => state.filterCat === 'الكل' || getDisplayCategory(t) === state.filterCat)
+        .filter(t => !q || (t.note || '').toLowerCase().includes(q) || (t.subType || '').toLowerCase().includes(q) || getDisplayCategory(t).toLowerCase().includes(q))
         .slice()
         .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
 
@@ -2021,7 +2095,8 @@
       }
 
       listEl.innerHTML = filtered.map(t => {
-        const meta = CAT_META[t.category] || CAT_META['المصرف الشخصي'];
+        const dispCat = getDisplayCategory(t);
+        const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
         const isPlus = Number(t.balanceEffect) > 0;
         const signStr = isPlus ? '+' : '-';
         const rawNote = String(t.note || '');
@@ -2036,7 +2111,7 @@
               <div class="tx-icon" style="background:${meta.bg};color:${meta.color};">${meta.icon}</div>
               <div class="tx-info">
                 <div class="tx-cat">
-                  <span>${escapeHtml(t.category)}</span>
+                  <span>${escapeHtml(dispCat)}</span>
                   <span class="tx-subtag">${escapeHtml(t.subType || '')}</span>
                 </div>
                 <div class="tx-meta">${noteText}</div>
@@ -2049,14 +2124,6 @@
             </div>
           </div>`;
       }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
     function openModal(presetCat) {
@@ -2076,8 +2143,8 @@
     }
 
     function openNoteModal(tx) {
-      if (!tx) return;
-      const meta = CAT_META[tx.category] || CAT_META['المصرف الشخصي'];
+      const dispCat = getDisplayCategory(tx);
+    const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
       const isPlus = Number(tx.balanceEffect) > 0;
       const signStr = isPlus ? '+' : '-';
 
@@ -2086,7 +2153,7 @@
       iconEl.style.background = meta.bg;
       iconEl.style.color = meta.color;
 
-      document.getElementById('detailCat').textContent = tx.category || '';
+      document.getElementById('detailCat').textContent = dispCat;
       document.getElementById('detailSub').textContent = tx.subType || '';
       document.getElementById('detailDate').textContent = tx.date || '';
 
@@ -2196,7 +2263,8 @@
       if (!tx) return;
       pendingDeleteId = tx.id;
 
-      const meta = CAT_META[tx.category] || CAT_META['المصرف الشخصي'];
+      const dispCat = getDisplayCategory(tx);
+    const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
       const isPlus = Number(tx.balanceEffect) > 0;
       const previewEl = document.getElementById('deletePreview');
       const amtText = state.privacy ? '•••••• د.ع' : ((isPlus ? '+' : '-') + fmtIQD(tx.amount));
@@ -2207,7 +2275,7 @@
         <div class="del-preview-main">
           <div class="tx-icon" style="background:${meta.bg};color:${meta.color};">${meta.icon}</div>
           <div class="del-preview-info">
-            <div class="del-preview-cat">${escapeHtml(tx.category || '')}</div>
+            <div class="del-preview-cat">${escapeHtml(dispCat)}</div>
             <div class="del-preview-meta">${escapeHtml(tx.date || '')}${noteShort ? ' • ' + escapeHtml(noteShort) : ''}</div>
           </div>
         </div>
