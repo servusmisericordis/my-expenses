@@ -1042,19 +1042,103 @@
     }
     .toast.show { display: block; }
   </style>
+  <style>
+  .btn-faceid {
+    width: 100%;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: 1px solid #60a5fa;
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .btn-faceid:active { transform: scale(0.98); }
+  .lock-link {
+    background: transparent;
+    border: none;
+    color: #93c5fd;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 6px;
+    display: block;
+    width: 100%;
+  }
+  .lock-link.muted {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .faceid-modal {
+    max-width: 380px;
+    text-align: center;
+    padding: 24px 18px 18px;
+  }
+  .faceid-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #60a5fa;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  .hidden-el { display: none !important; }
+</style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
   <!-- شاشة القفل بالرمز السري -->
+  <!-- شاشة القفل بالرمز السري و Face ID -->
   <div id="lockScreen" class="lock-screen">
     <div class="lock-card">
       <div class="lock-logo">💼</div>
       <h2>إدارة المصروفات</h2>
-      <p>أدخل رمز الدخول السري للاتصال بجدولك</p>
-      <input type="password" id="inpPin" class="lock-input" placeholder="••••••" autocomplete="off" />
-      <div id="lockErr" class="lock-err"></div>
-      <button type="button" id="btnUnlock" class="submit-btn">دخول</button>
+      <p id="lockSubtitle">أدخل رمز الدخول السري للاتصال بجدولك</p>
+
+      <div id="faceIdBox" class="hidden-el">
+        <button type="button" id="btnFaceIdUnlock" class="btn-faceid">
+          <span>🔓</span>
+          <span>فتح بـ Face ID</span>
+        </button>
+        <button type="button" id="btnShowManualPin" class="lock-link">إدخال الرمز السري يدوياً</button>
+      </div>
+
+      <div id="manualPinBox">
+        <input type="password" id="inpPin" class="lock-input" placeholder="••••••" autocomplete="off" />
+        <button type="button" id="btnUnlock" class="submit-btn">دخول</button>
+        <button type="button" id="btnBackToFaceId" class="lock-link hidden-el">العودة إلى الفتح بـ Face ID</button>
+      </div>
+
+      <div id="lockErr" class="lock-err" style="margin-top:8px;"></div>
+      <button type="button" id="btnFaceIdReset" class="lock-link muted hidden-el">إلغاء Face ID وتغيير الرمز السري</button>
+    </div>
+  </div>
+
+  <!-- نافذة عرض تفعيل Face ID -->
+  <div class="modal-backdrop delete-backdrop" id="faceIdModalBackdrop">
+    <div class="modal faceid-modal" role="dialog" aria-modal="true">
+      <div class="faceid-badge">🪪</div>
+      <h3 class="delete-title">تفعيل الفتح بـ Face ID</h3>
+      <p class="delete-desc">افتح تطبيق مصروفاتي ببصمة وجهك مباشرةً بدون إعادة كتابة الرمز السري في كل مرة.</p>
+      <div class="delete-actions">
+        <button type="button" class="btn-del-cancel" id="btnSkipFaceId">لاحقاً</button>
+        <button type="button" class="submit-btn" id="btnEnableFaceId" style="flex:1;width:auto;margin-top:0;">تفعيل الآن</button>
+      </div>
     </div>
   </div>
 
@@ -1307,6 +1391,9 @@
     const STORAGE_KEY = 'iqd_expense_cache_v2';
     const PENDING_KEY = 'iqd_expense_pending_v2';
     const PIN_KEY = 'iqd_expense_pin_v2';
+    const FACEID_CRED_KEY = 'iqd_expense_faceid_cred_v1';
+    const FACEID_DISMISSED_KEY = 'iqd_expense_faceid_dismissed_v1';
+    const LOCKED_KEY = 'iqd_expense_locked_v1';
 
     const state = {
       pin: '',
@@ -1358,6 +1445,168 @@
       } catch (e) {}
     }
 
+    function isFaceIdAvailable() {
+      return !!(
+        window.PublicKeyCredential &&
+        navigator.credentials &&
+        typeof navigator.credentials.create === 'function' &&
+        typeof navigator.credentials.get === 'function' &&
+        location.protocol === 'https:'
+      );
+    }
+
+    function isAppleMobile() {
+      return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function hasFaceIdEnrolled() {
+      return Boolean(
+        isFaceIdAvailable() &&
+        localStorage.getItem(FACEID_CRED_KEY) &&
+        localStorage.getItem(PIN_KEY)
+      );
+    }
+
+    function bufToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let str = '';
+      for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBuf(b64url) {
+      const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function showFaceIdLockUI() {
+      document.getElementById('lockSubtitle').textContent = 'تحقّق ببصمة الوجه لفتح تطبيق مصروفاتي';
+      document.getElementById('faceIdBox').classList.remove('hidden-el');
+      document.getElementById('manualPinBox').classList.add('hidden-el');
+      document.getElementById('btnFaceIdReset').classList.remove('hidden-el');
+    }
+
+    function showManualPinUI(showBackBtn) {
+      document.getElementById('lockSubtitle').textContent = 'أدخل رمز الدخول السري للاتصال بجدولك';
+      document.getElementById('faceIdBox').classList.add('hidden-el');
+      document.getElementById('manualPinBox').classList.remove('hidden-el');
+      document.getElementById('btnBackToFaceId').classList.toggle('hidden-el', !showBackBtn);
+      document.getElementById('btnFaceIdReset').classList.toggle('hidden-el', !hasFaceIdEnrolled());
+      setTimeout(() => document.getElementById('inpPin').focus(), 100);
+    }
+
+    function openFaceIdPrompt() {
+      document.getElementById('faceIdModalBackdrop').classList.add('open');
+    }
+
+    function closeFaceIdPrompt() {
+      document.getElementById('faceIdModalBackdrop').classList.remove('open');
+    }
+
+    async function setupFaceId() {
+      if (!isFaceIdAvailable()) {
+        showToast('المتصفح الحالي لا يدعم Face ID');
+        return false;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16);
+        crypto.getRandomValues(userId);
+
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: {
+              name: 'مصروفاتي',
+              id: location.hostname
+            },
+            user: {
+              id: userId,
+              name: 'owner@my-expenses',
+              displayName: 'مالك التطبيق'
+            },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },
+              { type: 'public-key', alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required',
+              residentKey: 'preferred'
+            },
+            timeout: 60000,
+            attestation: 'none'
+          }
+        });
+
+        if (!cred || !cred.rawId) return false;
+        localStorage.setItem(FACEID_CRED_KEY, bufToBase64Url(cred.rawId));
+        localStorage.removeItem(FACEID_DISMISSED_KEY);
+        closeFaceIdPrompt();
+        showToast('تم تفعيل Face ID بنجاح ✓');
+        return true;
+      } catch (err) {
+        if (err && err.name === 'NotAllowedError') {
+          showToast('تم إلغاء تفعيل Face ID');
+        } else {
+          showToast('تعذر تفعيل Face ID: ' + (err && err.name ? err.name : 'خطأ'));
+        }
+        return false;
+      }
+    }
+
+    async function unlockWithFaceId(isAuto = false) {
+      const credId = localStorage.getItem(FACEID_CRED_KEY);
+      const savedPin = localStorage.getItem(PIN_KEY);
+      const errEl = document.getElementById('lockErr');
+      if (!credId || !savedPin) {
+        showManualPinUI(false);
+        return;
+      }
+      errEl.textContent = '';
+
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            rpId: location.hostname,
+            allowCredentials: [
+              {
+                type: 'public-key',
+                id: base64UrlToBuf(credId)
+              }
+            ],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        if (!assertion) return;
+
+        state.pin = savedPin;
+        localStorage.removeItem(LOCKED_KEY);
+        document.getElementById('lockScreen').classList.add('hidden');
+        syncAll();
+      } catch (err) {
+        if (!isAuto) {
+          if (err && err.name === 'NotAllowedError') {
+            errEl.textContent = 'تم إلغاء Face ID، يمكنك المحاولة مجدداً أو إدخال الرمز.';
+          } else {
+            errEl.textContent = 'تعذر التحقق بـ Face ID، جرّب إدخال الرمز يدوياً.';
+          }
+        }
+      }
+    }
+
     function loadLocal() {
       try {
         const rawTx = localStorage.getItem(STORAGE_KEY);
@@ -1365,8 +1614,159 @@
         const savedPin = localStorage.getItem(PIN_KEY);
         if (rawTx) state.transactions = JSON.parse(rawTx);
         if (rawPending) state.pending = JSON.parse(rawPending);
-        if (savedPin) state.pin = savedPin;
+        if (savedPin && !hasFaceIdEnrolled() && localStorage.getItem(LOCKED_KEY) !== '1') {
+          state.pin = savedPin;
+        }
       } catch (e) {}
+    }
+
+    function isApiConfigured() {
+      return API_URL && API_URL.startsWith('https://script.google.com/');
+    }
+
+    async function apiGet(pin) {
+      const url = `${API_URL}?pin=${encodeURIComponent(pin)}&_t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: state.pin })
+      });
+      return await res.json();
+    }
+
+    async function flushQueue() {
+      if (state.isFlushing || !state.pending.length || !state.pin || !isApiConfigured()) return true;
+      if (!navigator.onLine) {
+        setSync('error', `غير متصل (${state.pending.length} بانتظار المزامنة)`);
+        return false;
+      }
+
+      state.isFlushing = true;
+      setSync('syncing', `جاري مزامنة ${state.pending.length} عملية...`);
+
+      try {
+        while (state.pending.length > 0) {
+          const job = state.pending[0];
+          const data = await apiPost(job);
+          if (!data.ok) {
+            if (data.error && data.error.includes('رمز الدخول')) {
+              lockApp('انتهت صلاحية رمز الدخول، أعد إدخاله', true);
+            }
+            return false;
+          }
+          state.pending.shift();
+          saveLocal();
+        }
+        setSync('ok', 'تمت المزامنة مع Google Sheets ✓');
+        return true;
+      } catch (err) {
+        setSync('error', `سيُزامَن تلقائياً عند عودة الإنترنت (${state.pending.length})`);
+        return false;
+      } finally {
+        state.isFlushing = false;
+      }
+    }
+
+    async function syncAll() {
+      if (!isApiConfigured()) {
+        setSync('error', 'لم يُضبط رابط Web App داخل index.html بعد');
+        return;
+      }
+      if (!state.pin) return;
+
+      const flushed = await flushQueue();
+      if (!flushed) return;
+
+      if (!navigator.onLine) {
+        setSync('error', 'وضع عدم الاتصال — تُعرض النسخة المحفوظة');
+        return;
+      }
+
+      setSync('syncing', 'جاري التحديث من Google Sheets...');
+      try {
+        const data = await apiGet(state.pin);
+        if (!data.ok) {
+          lockApp(data.error || 'رمز الدخول غير صحيح', true);
+          return;
+        }
+        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+        saveLocal();
+        setSync('ok', 'متصل بـ Google Sheets ✓');
+        render();
+      } catch (err) {
+        setSync('error', 'تعذر الاتصال — تُعرض النسخة المحفوظة');
+      }
+    }
+
+    async function handleUnlock() {
+      const btn = document.getElementById('btnUnlock');
+      const errEl = document.getElementById('lockErr');
+      const pinVal = document.getElementById('inpPin').value.trim();
+      errEl.textContent = '';
+
+      if (!isApiConfigured()) {
+        errEl.textContent = 'ضع رابط Web App في متغير API_URL داخل index.html أولاً.';
+        return;
+      }
+      if (!pinVal) {
+        errEl.textContent = 'أدخل رمز الدخول السري';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق...';
+      try {
+        const data = await apiGet(pinVal);
+        if (!data.ok) {
+          errEl.textContent = data.error || 'رمز الدخول غير صحيح';
+          return;
+        }
+        const prevPin = localStorage.getItem(PIN_KEY);
+        if (prevPin && prevPin !== pinVal) {
+          localStorage.removeItem(FACEID_CRED_KEY);
+        }
+        state.pin = pinVal;
+        localStorage.setItem(PIN_KEY, pinVal);
+        localStorage.removeItem(LOCKED_KEY);
+        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+        saveLocal();
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('inpPin').value = '';
+        setSync('ok', 'متصل بـ Google Sheets ✓');
+        render();
+
+        if (isAppleMobile() && isFaceIdAvailable() && !localStorage.getItem(FACEID_CRED_KEY)) {
+          openFaceIdPrompt();
+        }
+      } catch (err) {
+        errEl.textContent = 'تعذر الاتصال بالخادم، تأكد من الإنترنت ورابط Web App.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'دخول';
+      }
+    }
+
+    function lockApp(msg, clearSaved = false) {
+      state.pin = '';
+      document.getElementById('lockErr').textContent = msg || '';
+
+      if (clearSaved || !hasFaceIdEnrolled()) {
+        localStorage.removeItem(PIN_KEY);
+        localStorage.removeItem(FACEID_CRED_KEY);
+        localStorage.removeItem(LOCKED_KEY);
+        showManualPinUI(false);
+      } else {
+        localStorage.setItem(LOCKED_KEY, '1');
+        showFaceIdLockUI();
+      }
+
+      document.getElementById('lockScreen').classList.remove('hidden');
     }
 
     function isApiConfigured() {
@@ -1976,15 +2376,57 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    // ربط أزرار Face ID وإعادة القفل التلقائي
+    document.getElementById('btnFaceIdUnlock').addEventListener('click', () => unlockWithFaceId(false));
+    document.getElementById('btnShowManualPin').addEventListener('click', () => {
+      document.getElementById('lockErr').textContent = '';
+      showManualPinUI(true);
+    });
+    document.getElementById('btnBackToFaceId').addEventListener('click', () => {
+      document.getElementById('lockErr').textContent = '';
+      showFaceIdLockUI();
+    });
+    document.getElementById('btnFaceIdReset').addEventListener('click', () => {
+      localStorage.removeItem(FACEID_DISMISSED_KEY);
+      lockApp('', true);
+    });
+    document.getElementById('btnEnableFaceId').addEventListener('click', setupFaceId);
+    document.getElementById('btnSkipFaceId').addEventListener('click', () => {
+      localStorage.setItem(FACEID_DISMISSED_KEY, '1');
+      closeFaceIdPrompt();
+    });
+
+    let appHiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (!hasFaceIdEnrolled()) return;
+      if (document.visibilityState === 'hidden') {
+        appHiddenAt = Date.now();
+      } else if (document.visibilityState === 'visible') {
+        const elapsed = appHiddenAt ? (Date.now() - appHiddenAt) : 0;
+        appHiddenAt = 0;
+        if (elapsed > 30000 && document.getElementById('lockScreen').classList.contains('hidden')) {
+          lockApp('', false);
+          setTimeout(() => unlockWithFaceId(true), 120);
+        }
+      }
+    });
+
     // التشغيل الأولي
     loadLocal();
     render();
-    if (state.pin) {
+    if (hasFaceIdEnrolled()) {
+      showFaceIdLockUI();
+      document.getElementById('lockScreen').classList.remove('hidden');
+      setTimeout(() => unlockWithFaceId(true), 150);
+    } else if (state.pin) {
       document.getElementById('lockScreen').classList.add('hidden');
       syncAll();
+      if (isAppleMobile() && isFaceIdAvailable() && !localStorage.getItem(FACEID_DISMISSED_KEY)) {
+        setTimeout(openFaceIdPrompt, 600);
+      }
     } else {
+      showManualPinUI(false);
       document.getElementById('lockScreen').classList.remove('hidden');
-      setTimeout(() => document.getElementById('inpPin').focus(), 100);
     }
   </script>
 </body>
