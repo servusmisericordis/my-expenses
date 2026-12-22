@@ -2150,41 +2150,44 @@
     }
 
     function openNoteModal(tx) {
-      const dispCat = getDisplayCategory(tx);
-    const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
-      const isPlus = Number(tx.balanceEffect) > 0;
-      const signStr = isPlus ? '+' : '-';
+   if (!tx) return;
+   const dispCat = typeof getDisplayCategory === 'function'
+     ? getDisplayCategory(tx)
+     : (tx.category || 'المصرف الشخصي');
+   const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
+   const isPlus = Number(tx.balanceEffect) > 0;
+   const signStr = isPlus ? '+' : '-';
 
-      const iconEl = document.getElementById('detailIcon');
-      iconEl.textContent = meta.icon;
-      iconEl.style.background = meta.bg;
-      iconEl.style.color = meta.color;
+   const iconEl = document.getElementById('detailIcon');
+   iconEl.textContent = meta.icon;
+   iconEl.style.background = meta.bg;
+   iconEl.style.color = meta.color;
 
-      document.getElementById('detailCat').textContent = dispCat;
-      document.getElementById('detailSub').textContent = tx.subType || '';
-      document.getElementById('detailDate').textContent = tx.date || '';
+   document.getElementById('detailCat').textContent = dispCat;
+   document.getElementById('detailSub').textContent = tx.subType || '';
+   document.getElementById('detailDate').textContent = tx.date || '';
 
-      const amtEl = document.getElementById('detailAmt');
-      amtEl.textContent = state.privacy ? '••••••' : (signStr + fmtIQD(tx.amount));
-      amtEl.className = 'tx-amt ' + (isPlus ? 'plus' : 'minus');
+   const amtEl = document.getElementById('detailAmt');
+   amtEl.textContent = state.privacy ? '••••••' : (signStr + fmtIQD(tx.amount));
+   amtEl.className = 'tx-amt ' + (isPlus ? 'plus' : 'minus');
 
-      const noteBox = document.getElementById('detailNoteText');
-      const copyBtn = document.getElementById('btnCopyNote');
-      const fullNote = String(tx.note || '').trim();
-      state.openedNoteText = fullNote;
+   const noteBox = document.getElementById('detailNoteText');
+   const copyBtn = document.getElementById('btnCopyNote');
+   const fullNote = String(tx.note || '').trim();
+   state.openedNoteText = fullNote;
 
-      if (fullNote) {
-        noteBox.textContent = fullNote;
-        noteBox.classList.remove('empty');
-        copyBtn.style.display = 'block';
-      } else {
-        noteBox.textContent = 'لا توجد ملاحظة مسجّلة لهذه العملية.';
-        noteBox.classList.add('empty');
-        copyBtn.style.display = 'none';
-      }
+   if (fullNote) {
+     noteBox.textContent = fullNote;
+     noteBox.classList.remove('empty');
+     copyBtn.style.display = 'block';
+   } else {
+     noteBox.textContent = 'لا توجد ملاحظة مسجّلة لهذه العملية.';
+     noteBox.classList.add('empty');
+     copyBtn.style.display = 'none';
+   }
 
-      document.getElementById('noteModalBackdrop').classList.add('open');
-    }
+   document.getElementById('noteModalBackdrop').classList.add('open');
+ }
 
     function closeNoteModal() {
       document.getElementById('noteModalBackdrop').classList.remove('open');
