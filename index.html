@@ -1,210 +1,5 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <style>
-  /* منع تمدّد الأقسام خارج عرض شاشة الآيفون */
-  html, body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-  body {
-    padding-bottom: calc(115px + env(safe-area-inset-bottom));
-  }
-  .app {
-    width: 100%;
-    overflow-x: hidden;
-  }
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (min-width: 780px) {
-    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-  .stat-card {
-    min-width: 0;
-  }
-  .main-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  @media (min-width: 860px) {
-    .main-grid { grid-template-columns: 330px minmax(0, 1fr); }
-  }
-  .panel {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
-  .hero-top {
-    flex-wrap: wrap;
-  }
-  .legend-row {
-    gap: 8px;
-  }
-  .legend-val {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .filter-chips {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    -webkit-overflow-scrolling: touch;
-  }
-  .tx-item {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
-  .tx-main,
-  .tx-info {
-    min-width: 0;
-    overflow: hidden;
-  }
-  .tx-meta {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tx-right {
-    flex-shrink: 0;
-    gap: 6px;
-  }
-  .tx-amt {
-    white-space: nowrap;
-  }
-  .month-label {
-    min-width: 96px;
-  }
-
-  /* تحسين المسافات على شاشات الهواتف الصغيرة */
-  @media (max-width: 480px) {
-    .app { padding: 12px; }
-    .panel { padding: 12px; }
-    .tx-item { padding: 10px; gap: 8px; }
-    .tx-icon { width: 34px; height: 34px; font-size: 15px; }
-    .tx-cat { font-size: 13px; }
-    .tx-subtag { font-size: 10px; }
-    .tx-amt { font-size: 13px; }
-    .del-btn { padding: 4px; font-size: 15px; }
-    .hero-amount { font-size: 28px; }
-    .stat-val { font-size: 16px; }
-  }
-</style>
-  <style>
-  .delete-backdrop {
-    align-items: center;
-    padding: 20px;
-    z-index: 150;
-  }
-  .delete-modal {
-    max-width: 380px;
-    text-align: center;
-    padding: 22px 18px 18px;
-    animation: delPop 0.16s ease-out;
-  }
-  @keyframes delPop {
-    from { opacity: 0; transform: scale(0.94); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  .delete-icon-wrap {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: rgba(244, 63, 94, 0.16);
-    border: 1px solid rgba(244, 63, 94, 0.35);
-    color: #fb7185;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    margin-bottom: 12px;
-  }
-  .delete-title {
-    margin: 0 0 6px;
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--text);
-  }
-  .delete-desc {
-    margin: 0 0 14px;
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.6;
-  }
-  .del-preview {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 12px;
-    margin-bottom: 16px;
-    text-align: right;
-  }
-  .del-preview-main {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    flex: 1;
-  }
-  .del-preview-info {
-    min-width: 0;
-    flex: 1;
-  }
-  .del-preview-cat {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .del-preview-meta {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .del-preview-amt {
-    font-size: 14px;
-    font-weight: 800;
-    direction: ltr;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .del-preview-amt.plus { color: #34d399; }
-  .del-preview-amt.minus { color: #fb7185; }
-  .delete-actions {
-    display: flex;
-    gap: 10px;
-  }
-  .btn-del-cancel,
-  .btn-del-confirm {
-    flex: 1;
-    border-radius: 12px;
-    padding: 12px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: opacity 0.15s, background 0.15s;
-  }
-  .btn-del-cancel {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
-  .btn-del-cancel:hover { background: #263147; }
-  .btn-del-confirm {
-    background: #e11d48;
-    border: 1px solid #f43f5e;
-    color: #ffffff;
-  }
-  .btn-del-confirm:hover { background: #be123c; }
-</style>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -222,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg: #0b0e14;
@@ -235,11 +31,18 @@
       --giving: #10b981;
       --savings: #38bdf8;
       --debts: #f43f5e;
+      --lent: #a855f7;
       --balance: #6366f1;
       --radius: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
 
     body {
       margin: 0;
@@ -248,8 +51,10 @@
       color: var(--text);
       min-height: 100vh;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-bottom: calc(115px + env(safe-area-inset-bottom));
     }
+
+    .hidden-el { display: none !important; }
 
     /* Lock Screen */
     .lock-screen {
@@ -306,14 +111,53 @@
       min-height: 20px;
       font-size: 13px;
       color: #fb7185;
-      margin-bottom: 10px;
+      margin-top: 8px;
+      margin-bottom: 6px;
       font-weight: 700;
     }
+    .btn-faceid {
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: 1px solid #60a5fa;
+      color: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-faceid:active { transform: scale(0.98); }
+    .lock-link {
+      background: transparent;
+      border: none;
+      color: #93c5fd;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 6px;
+      display: block;
+      width: 100%;
+    }
+    .lock-link.muted {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+    }
 
+    /* Main Container */
     .app {
+      width: 100%;
       max-width: 1080px;
       margin: 0 auto;
       padding: 16px;
+      overflow-x: hidden;
     }
 
     /* Header */
@@ -324,14 +168,12 @@
       gap: 10px;
       margin-bottom: 16px;
     }
-
     .brand h1 {
       margin: 0;
       font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.2px;
     }
-
     .sync-badge {
       display: inline-flex;
       align-items: center;
@@ -340,27 +182,24 @@
       color: var(--muted);
       margin-top: 2px;
     }
-
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #10b981;
+      flex-shrink: 0;
     }
     .dot.syncing { background: #f59e0b; animation: pulse 1s infinite; }
     .dot.error { background: #f43f5e; }
-
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.35; }
     }
-
     .top-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-
     .icon-btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -387,14 +226,13 @@
       border-radius: 14px;
       padding: 8px 12px;
       margin-bottom: 16px;
+      gap: 8px;
     }
-
     .month-controls {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-
     .month-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -406,14 +244,12 @@
       font-size: 16px;
       font-weight: 700;
     }
-
     .month-label {
       font-weight: 700;
       font-size: 15px;
-      min-width: 120px;
+      min-width: 96px;
       text-align: center;
     }
-
     .scope-toggle {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -424,6 +260,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .scope-toggle.active {
       background: rgba(59, 130, 246, 0.18);
@@ -441,20 +278,18 @@
       position: relative;
       overflow: hidden;
     }
-
     .hero-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      flex-wrap: wrap;
       gap: 12px;
     }
-
     .hero-title {
       font-size: 14px;
       color: #cbd5e1;
       font-weight: 500;
     }
-
     .hero-amount {
       font-size: 32px;
       font-weight: 800;
@@ -463,12 +298,10 @@
       text-align: right;
       letter-spacing: 0.3px;
     }
-
     .hero-sub {
       font-size: 12px;
       color: #94a3b8;
     }
-
     .btn-topup {
       background: rgba(59, 130, 246, 0.2);
       border: 1px solid rgba(96, 165, 250, 0.45);
@@ -483,41 +316,42 @@
     }
     .btn-topup:hover { background: rgba(59, 130, 246, 0.32); }
 
-    /* 4 Category Cards */
+    /* 5 Category Cards */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
-
-    @media (min-width: 780px) {
-      .stats-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
+      min-width: 0;
       cursor: pointer;
       transition: transform 0.12s, border-color 0.15s;
     }
     .stat-card:hover { border-color: #3b4b66; transform: translateY(-1px); }
+    .stat-card.stat-wide { grid-column: 1 / -1; }
+
+    @media (min-width: 780px) {
+      .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .stat-card.stat-wide { grid-column: auto; }
+    }
 
     .stat-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 8px;
+      gap: 6px;
     }
-
     .stat-name {
       font-size: 13px;
       font-weight: 700;
       color: #cbd5e1;
     }
-
     .stat-badge {
       width: 30px;
       height: 30px;
@@ -526,30 +360,29 @@
       align-items: center;
       justify-content: center;
       font-size: 15px;
+      flex-shrink: 0;
     }
-
     .stat-val {
       font-size: 19px;
       font-weight: 800;
       direction: ltr;
       text-align: right;
     }
-
     .stat-note {
       font-size: 11px;
       color: var(--muted);
       margin-top: 4px;
+      line-height: 1.5;
     }
 
     /* Main Content Layout */
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
     }
-
     @media (min-width: 860px) {
-      .main-grid { grid-template-columns: 330px 1fr; align-items: start; }
+      .main-grid { grid-template-columns: 330px minmax(0, 1fr); align-items: start; }
     }
 
     .panel {
@@ -557,8 +390,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
-
     .panel-title {
       margin: 0 0 14px;
       font-size: 15px;
@@ -566,6 +401,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     /* Donut Chart */
@@ -575,13 +411,11 @@
       align-items: center;
       gap: 14px;
     }
-
     .donut-box {
       position: relative;
       width: 184px;
       height: 184px;
     }
-
     .donut-center {
       position: absolute;
       inset: 0;
@@ -592,47 +426,49 @@
       text-align: center;
       pointer-events: none;
     }
-
     .donut-center small { font-size: 11px; color: var(--muted); }
     .donut-center strong { font-size: 16px; font-weight: 800; margin-top: 2px; direction: ltr; }
-
     .legend {
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-
     .legend-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 13px;
     }
-
     .legend-left {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
-
     .legend-dot {
       width: 10px;
       height: 10px;
       border-radius: 3px;
       flex-shrink: 0;
     }
-
     .legend-val {
       font-weight: 700;
       direction: ltr;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Filters & Search */
     .filter-chips {
       display: flex;
       gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       padding-bottom: 6px;
       margin-bottom: 10px;
       scrollbar-width: none;
@@ -650,6 +486,7 @@
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .chip.active {
       background: var(--primary);
@@ -677,12 +514,14 @@
       flex-direction: column;
       gap: 8px;
     }
-
     .tx-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       background: var(--surface-2);
       border: 1px solid transparent;
       border-radius: 14px;
@@ -694,15 +533,14 @@
       border-color: var(--border);
       background: #212a3b;
     }
-
     .tx-main {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
       flex: 1;
+      overflow: hidden;
     }
-
     .tx-icon {
       width: 38px;
       height: 38px;
@@ -713,8 +551,11 @@
       font-size: 17px;
       flex-shrink: 0;
     }
-
-    .tx-info { min-width: 0; flex: 1; }
+    .tx-info {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
     .tx-cat {
       font-size: 14px;
       font-weight: 700;
@@ -735,6 +576,7 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 2px;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -745,19 +587,18 @@
       margin-top: 3px;
       font-weight: 500;
     }
-
     .tx-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
-
     .tx-amt {
       font-size: 15px;
       font-weight: 800;
       direction: ltr;
       text-align: left;
+      white-space: nowrap;
     }
     .tx-amt.plus { color: #34d399; }
     .tx-amt.minus { color: #fb7185; }
@@ -800,6 +641,7 @@
       align-items: center;
       gap: 8px;
       z-index: 50;
+      white-space: nowrap;
     }
     .fab:active { transform: translateX(-50%) scale(0.97); }
 
@@ -812,7 +654,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 100;
+      z-index: 120;
       padding: 12px;
       padding-bottom: calc(12px + env(safe-area-inset-bottom));
     }
@@ -832,7 +674,6 @@
       max-height: 92vh;
       overflow-y: auto;
     }
-
     .modal-head {
       display: flex;
       align-items: center;
@@ -854,7 +695,7 @@
       padding: 10px;
       border-radius: 12px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -862,7 +703,6 @@
       justify-content: center;
       gap: 6px;
     }
-    .cat-opt.full-row { grid-column: 1 / -1; }
     .cat-opt.selected {
       border-color: var(--primary);
       background: rgba(59, 130, 246, 0.18);
@@ -877,7 +717,6 @@
       margin-bottom: 6px;
       font-weight: 700;
     }
-
     .field input, .field select, .field textarea {
       width: 100%;
       background: var(--bg);
@@ -904,7 +743,6 @@
       direction: ltr;
       text-align: right;
     }
-
     .quick-amts {
       display: flex;
       gap: 6px;
@@ -964,6 +802,7 @@
     .submit-btn:disabled { opacity: 0.6; cursor: wait; }
 
     /* Full Note Viewer Modal */
+    .note-backdrop { z-index: 140; }
     .detail-summary {
       display: flex;
       align-items: center;
@@ -1024,6 +863,134 @@
     }
     .btn-secondary:hover { background: #263147; }
 
+    /* Custom Delete & Face ID Modals */
+    .delete-backdrop {
+      align-items: center;
+      padding: 20px;
+      z-index: 160;
+    }
+    .delete-modal, .faceid-modal {
+      max-width: 380px;
+      text-align: center;
+      padding: 22px 18px 18px;
+      animation: delPop 0.16s ease-out;
+    }
+    @keyframes delPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .delete-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fb7185;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+    .faceid-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #60a5fa;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .delete-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .delete-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .del-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      text-align: right;
+    }
+    .del-preview-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .del-preview-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .del-preview-cat {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .del-preview-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .del-preview-amt {
+      font-size: 14px;
+      font-weight: 800;
+      direction: ltr;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .del-preview-amt.plus { color: #34d399; }
+    .del-preview-amt.minus { color: #fb7185; }
+    .delete-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-del-cancel,
+    .btn-del-confirm {
+      flex: 1;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn-del-cancel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-del-cancel:hover { background: #263147; }
+    .btn-del-confirm {
+      background: #e11d48;
+      border: 1px solid #f43f5e;
+      color: #ffffff;
+    }
+    .btn-del-confirm:hover { background: #be123c; }
+
+    /* Toast */
     .toast {
       position: fixed;
       top: calc(16px + env(safe-area-inset-top));
@@ -1039,86 +1006,28 @@
       display: none;
       z-index: 400;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
     }
     .toast.show { display: block; }
+
+    /* Small Mobile Fine-Tuning */
+    @media (max-width: 480px) {
+      .app { padding: 12px; }
+      .panel { padding: 12px; }
+      .tx-item { padding: 10px; gap: 8px; }
+      .tx-icon { width: 34px; height: 34px; font-size: 15px; }
+      .tx-cat { font-size: 13px; }
+      .tx-subtag { font-size: 10px; }
+      .tx-amt { font-size: 13px; }
+      .del-btn { padding: 4px; font-size: 15px; }
+      .hero-amount { font-size: 28px; }
+      .stat-val { font-size: 16px; }
+    }
   </style>
-  <style>
-  .btn-faceid {
-    width: 100%;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    border: 1px solid #60a5fa;
-    color: #ffffff;
-    padding: 14px;
-    border-radius: 14px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .btn-faceid:active { transform: scale(0.98); }
-  .lock-link {
-    background: transparent;
-    border: none;
-    color: #93c5fd;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 8px 6px;
-    display: block;
-    width: 100%;
-  }
-  .lock-link.muted {
-    color: var(--muted);
-    font-weight: 500;
-    font-size: 12px;
-  }
-  .faceid-modal {
-    max-width: 380px;
-    text-align: center;
-    padding: 24px 18px 18px;
-  }
-  .faceid-badge {
-    width: 60px;
-    height: 60px;
-    border-radius: 18px;
-    background: rgba(59, 130, 246, 0.16);
-    border: 1px solid rgba(96, 165, 250, 0.4);
-    color: #60a5fa;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    margin-bottom: 12px;
-  }
-  .hidden-el { display: none !important; }
-</style>
-  <style>
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stat-card.stat-wide {
-    grid-column: 1 / -1;
-  }
-  @media (min-width: 780px) {
-    .stats-grid {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-    .stat-card.stat-wide {
-      grid-column: auto;
-    }
-  }
-</style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- شاشة القفل بالرمز السري -->
   <!-- شاشة القفل بالرمز السري و Face ID -->
   <div id="lockScreen" class="lock-screen">
     <div class="lock-card">
@@ -1140,7 +1049,7 @@
         <button type="button" id="btnBackToFaceId" class="lock-link hidden-el">العودة إلى الفتح بـ Face ID</button>
       </div>
 
-      <div id="lockErr" class="lock-err" style="margin-top:8px;"></div>
+      <div id="lockErr" class="lock-err"></div>
       <button type="button" id="btnFaceIdReset" class="lock-link muted hidden-el">إلغاء Face ID وتغيير الرمز السري</button>
     </div>
   </div>
@@ -1237,7 +1146,7 @@
           <span class="stat-badge" style="background:rgba(56,189,248,0.16);color:#38bdf8;">🏦</span>
         </div>
         <div class="stat-val" id="valSavings">0 د.ع</div>
-        <div class="stat-note" id="noteSavings">هذا الشهر • الإجمالي: 0 د.ع</div>
+        <div class="stat-note" id="noteSavings">إدّخار هذا الشهر • الإجمالي الكلي: 0 د.ع</div>
       </div>
     </section>
 
@@ -1301,6 +1210,7 @@
           <button type="button" class="cat-opt" data-cat="الإدِّخار">🏦 الإدِّخار</button>
           <button type="button" class="cat-opt" data-cat="الرصيد الحالي">💵 تغذية الرصيد</button>
         </div>
+      </div>
 
       <div class="field" id="subTypeBox" style="display:none;">
         <label id="subTypeLabel">نوع العملية</label>
@@ -1335,7 +1245,7 @@
   </div>
 
   <!-- Full Note & Transaction Details Modal -->
-  <div class="modal-backdrop" id="noteModalBackdrop">
+  <div class="modal-backdrop note-backdrop" id="noteModalBackdrop">
     <div class="modal">
       <div class="modal-head">
         <h2>تفاصيل العملية والملاحظة</h2>
@@ -1381,8 +1291,11 @@
       </div>
     </div>
   </div>
+
   <script>
-    // ضع هنا رابط Web App الذي نسخته من Google Apps Script (ينتهي بـ /exec)
+    // =========================================================================
+    // ضع هنا رابط Web App الخاص بك من Google Apps Script (ينتهي بـ /exec)
+    // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNInM-Lylq-5w3nqnm-TC8ULAlPezvs4mwm9QcTrNJtxw1jBSO_-0xqZtuBfkE2z8b/exec';
 
     const CAT_META = {
@@ -1413,27 +1326,6 @@
       ]
     };
 
-    function getDebtKind(t) {
-      const cat = String(t.category || '');
-      const sub = String(t.subType || '');
-      if (cat === 'ديون عليّ' || cat === 'ديون علي') return 'owed_by_me';
-      if (cat === 'ديون أقرضتها' || cat === 'ديون لي') return 'owed_to_me';
-      if (cat === 'الديون') {
-        if (sub.includes('اقترضت') || sub.includes('سداد') || sub.includes('عليّ') || sub.includes('علي')) {
-          return 'owed_by_me';
-        }
-        return 'owed_to_me';
-      }
-      return null;
-    }
-
-    function getDisplayCategory(t) {
-      const kind = getDebtKind(t);
-      if (kind === 'owed_by_me') return 'ديون عليّ';
-      if (kind === 'owed_to_me') return 'ديون أقرضتها';
-      return String(t.category || 'المصرف الشخصي');
-    }
-
     const MONTHS_AR = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
       'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
@@ -1458,8 +1350,30 @@
       privacy: false,
       modalCat: 'المصرف الشخصي',
       modalSubIdx: 0,
-      openedNoteText: ''
+      openedNoteText: '',
+      pendingDeleteId: null
     };
+
+    function getDebtKind(t) {
+      const cat = String(t.category || '');
+      const sub = String(t.subType || '');
+      if (cat === 'ديون عليّ' || cat === 'ديون علي') return 'owed_by_me';
+      if (cat === 'ديون أقرضتها' || cat === 'ديون لي') return 'owed_to_me';
+      if (cat === 'الديون') {
+        if (sub.includes('اقترضت') || sub.includes('سداد') || sub.includes('عليّ') || sub.includes('علي')) {
+          return 'owed_by_me';
+        }
+        return 'owed_to_me';
+      }
+      return null;
+    }
+
+    function getDisplayCategory(t) {
+      const kind = getDebtKind(t);
+      if (kind === 'owed_by_me') return 'ديون عليّ';
+      if (kind === 'owed_to_me') return 'ديون أقرضتها';
+      return String(t.category || 'المصرف الشخصي');
+    }
 
     function fmtIQD(n) {
       if (state.privacy) return '•••••• د.ع';
@@ -1472,6 +1386,14 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function setSync(status, text) {
@@ -1496,6 +1418,7 @@
       } catch (e) {}
     }
 
+    /* ============ Face ID & Lock Logic ============ */
     function isFaceIdAvailable() {
       return !!(
         window.PublicKeyCredential &&
@@ -1573,15 +1496,8 @@
         const cred = await navigator.credentials.create({
           publicKey: {
             challenge,
-            rp: {
-              name: 'مصروفاتي',
-              id: location.hostname
-            },
-            user: {
-              id: userId,
-              name: 'owner@my-expenses',
-              displayName: 'مالك التطبيق'
-            },
+            rp: { name: 'مصروفاتي', id: location.hostname },
+            user: { id: userId, name: 'owner@my-expenses', displayName: 'مالك التطبيق' },
             pubKeyCredParams: [
               { type: 'public-key', alg: -7 },
               { type: 'public-key', alg: -257 }
@@ -1630,12 +1546,7 @@
           publicKey: {
             challenge,
             rpId: location.hostname,
-            allowCredentials: [
-              {
-                type: 'public-key',
-                id: base64UrlToBuf(credId)
-              }
-            ],
+            allowCredentials: [{ type: 'public-key', id: base64UrlToBuf(credId) }],
             userVerification: 'required',
             timeout: 60000
           }
@@ -1671,6 +1582,7 @@
       } catch (e) {}
     }
 
+    /* ============ API & Sync ============ */
     function isApiConfigured() {
       return API_URL && API_URL.startsWith('https://script.google.com/');
     }
@@ -1820,137 +1732,7 @@
       document.getElementById('lockScreen').classList.remove('hidden');
     }
 
-    function isApiConfigured() {
-      return API_URL && API_URL.startsWith('https://script.google.com/');
-    }
-
-    async function apiGet(pin) {
-      const url = `${API_URL}?pin=${encodeURIComponent(pin)}&_t=${Date.now()}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      return await res.json();
-    }
-
-    async function apiPost(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, pin: state.pin })
-      });
-      return await res.json();
-    }
-
-    async function flushQueue() {
-      if (state.isFlushing || !state.pending.length || !state.pin || !isApiConfigured()) return true;
-      if (!navigator.onLine) {
-        setSync('error', `غير متصل (${state.pending.length} بانتظار المزامنة)`);
-        return false;
-      }
-
-      state.isFlushing = true;
-      setSync('syncing', `جاري مزامنة ${state.pending.length} عملية...`);
-
-      try {
-        while (state.pending.length > 0) {
-          const job = state.pending[0];
-          const data = await apiPost(job);
-          if (!data.ok) {
-            if (data.error && data.error.includes('رمز الدخول')) {
-              lockApp('انتهت صلاحية رمز الدخول، أعد إدخاله');
-            }
-            return false;
-          }
-          state.pending.shift();
-          saveLocal();
-        }
-        setSync('ok', 'تمت المزامنة مع Google Sheets ✓');
-        return true;
-      } catch (err) {
-        setSync('error', `سيُزامَن تلقائياً عند عودة الإنترنت (${state.pending.length})`);
-        return false;
-      } finally {
-        state.isFlushing = false;
-      }
-    }
-
-    async function syncAll() {
-      if (!isApiConfigured()) {
-        setSync('error', 'لم يُضبط رابط Web App داخل index.html بعد');
-        return;
-      }
-      if (!state.pin) return;
-
-      const flushed = await flushQueue();
-      if (!flushed) return;
-
-      if (!navigator.onLine) {
-        setSync('error', 'وضع عدم الاتصال — تُعرض النسخة المحفوظة');
-        return;
-      }
-
-      setSync('syncing', 'جاري التحديث من Google Sheets...');
-      try {
-        const data = await apiGet(state.pin);
-        if (!data.ok) {
-          lockApp(data.error || 'رمز الدخول غير صحيح');
-          return;
-        }
-        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
-        saveLocal();
-        setSync('ok', 'متصل بـ Google Sheets ✓');
-        render();
-      } catch (err) {
-        setSync('error', 'تعذر الاتصال — تُعرض النسخة المحفوظة');
-      }
-    }
-
-    async function handleUnlock() {
-      const btn = document.getElementById('btnUnlock');
-      const errEl = document.getElementById('lockErr');
-      const pinVal = document.getElementById('inpPin').value.trim();
-      errEl.textContent = '';
-
-      if (!isApiConfigured()) {
-        errEl.textContent = 'ضع رابط Web App في متغير API_URL داخل index.html أولاً.';
-        return;
-      }
-      if (!pinVal) {
-        errEl.textContent = 'أدخل رمز الدخول السري';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'جاري التحقق...';
-      try {
-        const data = await apiGet(pinVal);
-        if (!data.ok) {
-          errEl.textContent = data.error || 'رمز الدخول غير صحيح';
-          return;
-        }
-        state.pin = pinVal;
-        localStorage.setItem(PIN_KEY, pinVal);
-        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
-        saveLocal();
-        document.getElementById('lockScreen').classList.add('hidden');
-        document.getElementById('inpPin').value = '';
-        setSync('ok', 'متصل بـ Google Sheets ✓');
-        render();
-      } catch (err) {
-        errEl.textContent = 'تعذر الاتصال بالخادم، تأكد من الإنترنت ورابط Web App.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'دخول';
-      }
-    }
-
-    function lockApp(msg) {
-      state.pin = '';
-      localStorage.removeItem(PIN_KEY);
-      document.getElementById('lockErr').textContent = msg || '';
-      document.getElementById('lockScreen').classList.remove('hidden');
-      setTimeout(() => document.getElementById('inpPin').focus(), 100);
-    }
-
+    /* ============ Rendering & Charts ============ */
     function getScopedTransactions() {
       if (state.allTime) return state.transactions;
       const y = state.selectedDate.getFullYear();
@@ -2084,7 +1866,7 @@
         .filter(t => state.filterCat === 'الكل' || getDisplayCategory(t) === state.filterCat)
         .filter(t => !q || (t.note || '').toLowerCase().includes(q) || (t.subType || '').toLowerCase().includes(q) || getDisplayCategory(t).toLowerCase().includes(q))
         .slice()
-        .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+        .sort((a, b) => (String(b.date || '') + String(b.createdAt || '')).localeCompare(String(a.date || '') + String(a.createdAt || '')));
 
       document.getElementById('txCount').textContent = `${filtered.length} عملية`;
       const listEl = document.getElementById('txList');
@@ -2102,7 +1884,7 @@
         const rawNote = String(t.note || '');
         const previewNote = rawNote.replace(/\s+/g, ' ').trim();
         const isLongNote = previewNote.length > 35 || rawNote.includes('\n');
-        const noteText = previewNote ? `${t.date} • ${escapeHtml(previewNote)}` : t.date;
+        const noteText = previewNote ? `${escapeHtml(t.date)} • ${escapeHtml(previewNote)}` : escapeHtml(t.date);
         const moreHtml = isLongNote ? '<div class="tx-more-hint">اضغط لقراءة الملاحظة كاملة</div>' : '';
 
         return `
@@ -2120,19 +1902,13 @@
             </div>
             <div class="tx-right">
               <div class="tx-amt ${isPlus ? 'plus' : 'minus'}">${state.privacy ? '••••••' : signStr + fmtIQD(t.amount)}</div>
-              <button class="del-btn" data-del="${escapeHtml(t.id)}" title="حذف">🗑️</button>
+              <button type="button" class="del-btn" data-del="${escapeHtml(t.id)}" title="حذف">🗑️</button>
             </div>
           </div>`;
       }).join('');
     }
 
-    function escapeHtml(str) {
-   return String(str || '')
-     .replace(/&/g, '&amp;')
-     .replace(/</g, '&lt;')
-     .replace(/>/g, '&gt;')
-     .replace(/"/g, '&quot;');
- }
+    /* ============ Add Modal ============ */
     function openModal(presetCat) {
       state.modalCat = presetCat || 'المصرف الشخصي';
       state.modalSubIdx = 0;
@@ -2147,78 +1923,6 @@
 
     function closeModal() {
       document.getElementById('modalBackdrop').classList.remove('open');
-    }
-
-    function openNoteModal(tx) {
-   if (!tx) return;
-   const dispCat = typeof getDisplayCategory === 'function'
-     ? getDisplayCategory(tx)
-     : (tx.category || 'المصرف الشخصي');
-   const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
-   const isPlus = Number(tx.balanceEffect) > 0;
-   const signStr = isPlus ? '+' : '-';
-
-   const iconEl = document.getElementById('detailIcon');
-   iconEl.textContent = meta.icon;
-   iconEl.style.background = meta.bg;
-   iconEl.style.color = meta.color;
-
-   document.getElementById('detailCat').textContent = dispCat;
-   document.getElementById('detailSub').textContent = tx.subType || '';
-   document.getElementById('detailDate').textContent = tx.date || '';
-
-   const amtEl = document.getElementById('detailAmt');
-   amtEl.textContent = state.privacy ? '••••••' : (signStr + fmtIQD(tx.amount));
-   amtEl.className = 'tx-amt ' + (isPlus ? 'plus' : 'minus');
-
-   const noteBox = document.getElementById('detailNoteText');
-   const copyBtn = document.getElementById('btnCopyNote');
-   const fullNote = String(tx.note || '').trim();
-   state.openedNoteText = fullNote;
-
-   if (fullNote) {
-     noteBox.textContent = fullNote;
-     noteBox.classList.remove('empty');
-     copyBtn.style.display = 'block';
-   } else {
-     noteBox.textContent = 'لا توجد ملاحظة مسجّلة لهذه العملية.';
-     noteBox.classList.add('empty');
-     copyBtn.style.display = 'none';
-   }
-
-   document.getElementById('noteModalBackdrop').classList.add('open');
- }
-
-    function closeNoteModal() {
-      document.getElementById('noteModalBackdrop').classList.remove('open');
-    }
-
-    function copyOpenedNote() {
-      const txt = state.openedNoteText;
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt)
-          .then(() => showToast('تم نسخ الملاحظة ✓'))
-          .catch(() => fallbackCopy(txt));
-      } else {
-        fallbackCopy(txt);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('تم نسخ الملاحظة ✓');
-      } catch (e) {
-        showToast('تعذر النسخ تلقائياً');
-      }
-      document.body.removeChild(ta);
     }
 
     function syncModalCategoryUI() {
@@ -2266,15 +1970,86 @@
       flushQueue();
     }
 
-    let pendingDeleteId = null;
-
-    function openDeleteModal(id) {
-      const tx = state.transactions.find(t => String(t.id) === String(id));
+    /* ============ Full Note Viewer Modal ============ */
+    function openNoteModal(tx) {
       if (!tx) return;
-      pendingDeleteId = tx.id;
+      const dispCat = getDisplayCategory(tx);
+      const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
+      const isPlus = Number(tx.balanceEffect) > 0;
+      const signStr = isPlus ? '+' : '-';
+
+      const iconEl = document.getElementById('detailIcon');
+      iconEl.textContent = meta.icon;
+      iconEl.style.background = meta.bg;
+      iconEl.style.color = meta.color;
+
+      document.getElementById('detailCat').textContent = dispCat;
+      document.getElementById('detailSub').textContent = tx.subType || '';
+      document.getElementById('detailDate').textContent = tx.date || '';
+
+      const amtEl = document.getElementById('detailAmt');
+      amtEl.textContent = state.privacy ? '••••••' : (signStr + fmtIQD(tx.amount));
+      amtEl.className = 'tx-amt ' + (isPlus ? 'plus' : 'minus');
+
+      const noteBox = document.getElementById('detailNoteText');
+      const copyBtn = document.getElementById('btnCopyNote');
+      const fullNote = String(tx.note || '').trim();
+      state.openedNoteText = fullNote;
+
+      if (fullNote) {
+        noteBox.textContent = fullNote;
+        noteBox.classList.remove('empty');
+        copyBtn.style.display = 'block';
+      } else {
+        noteBox.textContent = 'لا توجد ملاحظة مسجّلة لهذه العملية.';
+        noteBox.classList.add('empty');
+        copyBtn.style.display = 'none';
+      }
+
+      document.getElementById('noteModalBackdrop').classList.add('open');
+    }
+
+    function closeNoteModal() {
+      document.getElementById('noteModalBackdrop').classList.remove('open');
+    }
+
+    function copyOpenedNote() {
+      const txt = state.openedNoteText;
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt)
+          .then(() => showToast('تم نسخ الملاحظة ✓'))
+          .catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ الملاحظة ✓');
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ============ Custom Delete Confirmation Modal ============ */
+    function openDeleteModal(id) {
+      const targetId = String(id || '').trim();
+      const tx = state.transactions.find(t => String(t.id || '').trim() === targetId);
+      if (!tx) return;
+      state.pendingDeleteId = tx.id;
 
       const dispCat = getDisplayCategory(tx);
-    const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
+      const meta = CAT_META[dispCat] || CAT_META['المصرف الشخصي'];
       const isPlus = Number(tx.balanceEffect) > 0;
       const previewEl = document.getElementById('deletePreview');
       const amtText = state.privacy ? '•••••• د.ع' : ((isPlus ? '+' : '-') + fmtIQD(tx.amount));
@@ -2296,13 +2071,13 @@
     }
 
     function closeDeleteModal() {
-      pendingDeleteId = null;
+      state.pendingDeleteId = null;
       document.getElementById('deleteModalBackdrop').classList.remove('open');
     }
 
     function confirmDeleteTransaction() {
-      if (!pendingDeleteId) return;
-      const id = pendingDeleteId;
+      if (!state.pendingDeleteId) return;
+      const id = state.pendingDeleteId;
       closeDeleteModal();
 
       state.transactions = state.transactions.filter(t => String(t.id) !== String(id));
@@ -2313,25 +2088,31 @@
       flushQueue();
     }
 
-    function handleDelete(id) {
-      openDeleteModal(id);
-    }
-
-    document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
-    document.getElementById('btnConfirmDelete').addEventListener('click', confirmDeleteTransaction);
-    document.getElementById('deleteModalBackdrop').addEventListener('click', e => {
-      if (e.target.id === 'deleteModalBackdrop') closeDeleteModal();
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeDeleteModal();
-    });
-
-    // Event Listeners
+    /* ============ Event Listeners ============ */
     document.getElementById('btnUnlock').addEventListener('click', handleUnlock);
     document.getElementById('inpPin').addEventListener('keydown', e => {
       if (e.key === 'Enter') handleUnlock();
     });
-    document.getElementById('btnLock').addEventListener('click', () => lockApp(''));
+    document.getElementById('btnLock').addEventListener('click', () => lockApp('', false));
+
+    document.getElementById('btnFaceIdUnlock').addEventListener('click', () => unlockWithFaceId(false));
+    document.getElementById('btnShowManualPin').addEventListener('click', () => {
+      document.getElementById('lockErr').textContent = '';
+      showManualPinUI(true);
+    });
+    document.getElementById('btnBackToFaceId').addEventListener('click', () => {
+      document.getElementById('lockErr').textContent = '';
+      showFaceIdLockUI();
+    });
+    document.getElementById('btnFaceIdReset').addEventListener('click', () => {
+      localStorage.removeItem(FACEID_DISMISSED_KEY);
+      lockApp('', true);
+    });
+    document.getElementById('btnEnableFaceId').addEventListener('click', setupFaceId);
+    document.getElementById('btnSkipFaceId').addEventListener('click', () => {
+      localStorage.setItem(FACEID_DISMISSED_KEY, '1');
+      closeFaceIdPrompt();
+    });
 
     document.getElementById('btnOpenModal').addEventListener('click', () => openModal('المصرف الشخصي'));
     document.getElementById('btnQuickTopup').addEventListener('click', () => openModal('الرصيد الحالي'));
@@ -2347,10 +2128,17 @@
       if (e.target.id === 'noteModalBackdrop') closeNoteModal();
     });
 
+    document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
+    document.getElementById('btnConfirmDelete').addEventListener('click', confirmDeleteTransaction);
+    document.getElementById('deleteModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'deleteModalBackdrop') closeDeleteModal();
+    });
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeModal();
         closeNoteModal();
+        closeDeleteModal();
       }
     });
 
@@ -2413,12 +2201,14 @@
     document.getElementById('txList').addEventListener('click', e => {
       const delBtn = e.target.closest('.del-btn');
       if (delBtn) {
-        handleDelete(delBtn.dataset.del);
+        e.stopPropagation();
+        openDeleteModal(delBtn.dataset.del);
         return;
       }
       const itemEl = e.target.closest('.tx-item');
       if (itemEl) {
-        const tx = state.transactions.find(t => String(t.id) === String(itemEl.dataset.txid));
+        const targetId = String(itemEl.dataset.txid || '').trim();
+        const tx = state.transactions.find(t => String(t.id || '').trim() === targetId);
         if (tx) openNoteModal(tx);
       }
     });
@@ -2449,31 +2239,7 @@
     document.getElementById('btnRefresh').addEventListener('click', syncAll);
     window.addEventListener('online', syncAll);
 
-    // تسجيل Service Worker للعمل بدون إنترنت
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    // ربط أزرار Face ID وإعادة القفل التلقائي
-    document.getElementById('btnFaceIdUnlock').addEventListener('click', () => unlockWithFaceId(false));
-    document.getElementById('btnShowManualPin').addEventListener('click', () => {
-      document.getElementById('lockErr').textContent = '';
-      showManualPinUI(true);
-    });
-    document.getElementById('btnBackToFaceId').addEventListener('click', () => {
-      document.getElementById('lockErr').textContent = '';
-      showFaceIdLockUI();
-    });
-    document.getElementById('btnFaceIdReset').addEventListener('click', () => {
-      localStorage.removeItem(FACEID_DISMISSED_KEY);
-      lockApp('', true);
-    });
-    document.getElementById('btnEnableFaceId').addEventListener('click', setupFaceId);
-    document.getElementById('btnSkipFaceId').addEventListener('click', () => {
-      localStorage.setItem(FACEID_DISMISSED_KEY, '1');
-      closeFaceIdPrompt();
-    });
-
+    // إعادة القفل التلقائي بعد ترك التطبيق في الخلفية لأكثر من 30 ثانية
     let appHiddenAt = 0;
     document.addEventListener('visibilitychange', () => {
       if (!hasFaceIdEnrolled()) return;
@@ -2488,6 +2254,11 @@
         }
       }
     });
+
+    // تسجيل Service Worker للعمل بدون إنترنت
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     // التشغيل الأولي
     loadLocal();
