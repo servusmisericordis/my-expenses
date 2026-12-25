@@ -309,6 +309,16 @@
       .debt-sum-box { padding:10px 8px; }
       .bal-box { padding:9px 10px; }
     }
+/* إصلاح النص المعكوس في حقول التاريخ وتفعيل الوضع الداكن للتقويم والأيقونة */
+    :root { color-scheme: dark; }
+    .field input[type="date"] {
+      direction: ltr;
+      text-align: right;
+      color-scheme: dark;
+    }
+    .field input[type="date"].date-empty:not(:focus)::-webkit-datetime-edit {
+      color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -1377,6 +1387,23 @@
     if (hasFaceIdEnrolled()) { showFaceIdLockUI(); $('lockScreen').classList.remove('hidden'); setTimeout(()=>unlockWithFaceId(true),150); }
     else if (state.pin) { $('lockScreen').classList.add('hidden'); syncAll(); if (isAppleMobile() && isFaceIdAvailable() && !localStorage.getItem(FACEID_DISMISSED_KEY)) setTimeout(()=>$('faceIdModalBackdrop').classList.add('open'),600); }
     else { showManualPinUI(false); $('lockScreen').classList.remove('hidden'); }
+// إخفاء النص الفارغ في تاريخ الاستحقاق وفتح التقويم مباشرة عند النقر على الكمبيوتر
+    (function () {
+      const due = $('inpDueDate');
+      const syncDue = () => due.classList.toggle('date-empty', !due.value);
+      due.addEventListener('input', syncDue);
+      due.addEventListener('change', syncDue);
+      [$('inpDate'), due].forEach(el => {
+        el.addEventListener('click', () => {
+          try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
+        });
+      });
+      new MutationObserver(syncDue).observe($('modalBackdrop'), {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+      syncDue();
+    })();
   </script>
 </body>
 </html>
