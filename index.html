@@ -293,6 +293,22 @@
       .debt-sum-val { font-size:14px; }
       .debt-sum-box { padding:10px 8px; }
     }
+    /* فصل التاريخ عن طريقة التسليم وضبط حقول التاريخ على الآيفون */
+ .field, .field-row-2 > * { min-width: 0; }
+ .field-row-2:has(#methodPicker) {
+   grid-template-columns: 1fr;
+   gap: 12px;
+ }
+ .field input[type="date"] {
+   display: block;
+   width: 100%;
+   min-width: 0;
+   max-width: 100%;
+   min-height: 46px;
+   -webkit-appearance: none;
+   appearance: none;
+   text-align: right;
+ }
   </style>
 </head>
 <body>
