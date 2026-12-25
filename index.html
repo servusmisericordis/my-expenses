@@ -74,6 +74,19 @@
     .btn-topup { background:rgba(59,130,246,.2); border:1px solid rgba(96,165,250,.45); color:#dbeafe; padding:9px 14px; border-radius:12px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
     .btn-topup:hover { background:rgba(59,130,246,.32); }
 
+    /* Cash vs Bank Balance Split */
+    .balance-split {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+      margin-top:14px; padding-top:14px; border-top:1px solid rgba(148,163,184,.16);
+    }
+    .bal-box { background:rgba(15,23,42,.55); border:1px solid rgba(148,163,184,.16); border-radius:14px; padding:10px 12px; min-width:0; }
+    .bal-box.bank { border-color:rgba(56,189,248,.35); background:rgba(14,165,233,.08); }
+    .bal-box-lbl { font-size:12px; color:#cbd5e1; font-weight:700; margin-bottom:4px; }
+    .bal-box-val { font-size:17px; font-weight:800; direction:ltr; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .bal-box-val.cash { color:#34d399; }
+    .bal-box-val.bank { color:#38bdf8; }
+    .bal-box-val.neg { color:#fb7185; }
+
     /* Stats Grid */
     .stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
     .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; min-width:0; cursor:pointer; transition:transform .12s,border-color .15s; }
@@ -211,12 +224,14 @@
     .cat-picker { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
     .cat-opt { background:var(--surface-2); border:1.5px solid var(--border); color:var(--text); padding:10px; border-radius:12px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
     .cat-opt.selected { border-color:var(--primary); background:rgba(59,130,246,.18); color:#fff; }
-    .field { margin-bottom:12px; }
+    .field { margin-bottom:12px; min-width:0; }
     .field label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:700; }
     .field input, .field select, .field textarea { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:11px 12px; font-family:inherit; font-size:16px; outline:none; }
+    .field input[type="date"] { display:block; width:100%; min-width:0; max-width:100%; min-height:46px; -webkit-appearance:none; appearance:none; text-align:right; }
     .field textarea { min-height:82px; resize:vertical; line-height:1.6; }
     .field input:focus, .field textarea:focus { border-color:var(--primary); }
     .field-row-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .field-row-2 > * { min-width:0; }
 
     .debt-extra-box { background:rgba(15,23,42,.55); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px; }
     .suggest-box { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
@@ -226,8 +241,8 @@
     .check-row input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); margin:0; flex-shrink:0; }
     .check-row span { font-size:13px; font-weight:700; color:#e2e8f0; line-height:1.4; }
     .check-row small { display:block; font-size:11px; font-weight:400; color:var(--muted); }
-    .method-grid, .subtype-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
-    .method-opt, .sub-opt { background:var(--bg); border:1px solid var(--border); color:var(--muted); padding:9px 6px; border-radius:10px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+    .method-grid, .subtype-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .method-opt, .sub-opt { background:var(--bg); border:1px solid var(--border); color:var(--muted); padding:10px 8px; border-radius:10px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
     .method-opt.selected, .sub-opt.selected { background:rgba(59,130,246,.2); border-color:var(--primary); color:#fff; }
     .amount-preview { font-size:13px; color:#93c5fd; font-weight:700; margin-top:5px; direction:ltr; text-align:right; }
     .quick-amts { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
@@ -290,66 +305,9 @@
       .del-btn { padding:4px; font-size:15px; }
       .hero-amount { font-size:28px; }
       .stat-val { font-size:16px; }
-      .debt-sum-val { font-size:14px; }
+      .debt-sum-val, .bal-box-val { font-size:14px; }
       .debt-sum-box { padding:10px 8px; }
-    }
- /* فصل التاريخ عن طريقة التسليم وضبط حقول التاريخ على الآيفون */
- .field, .field-row-2 > * { min-width: 0; }
- .field-row-2:has(#methodPicker) {
-   grid-template-columns: 1fr;
-   gap: 12px;
- }
- .field input[type="date"] {
-   display: block;
-   width: 100%;
-   min-width: 0;
-   max-width: 100%;
-   min-height: 46px;
-   -webkit-appearance: none;
-   appearance: none;
-   text-align: right;
- }
-/* تقسيم الرصيد الحالي بين الكاش والحساب المصرفي */
-    .balance-split {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    .bal-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 14px;
-      padding: 10px 12px;
-      min-width: 0;
-    }
-    .bal-box.bank {
-      border-color: rgba(56, 189, 248, 0.35);
-      background: rgba(14, 165, 233, 0.08);
-    }
-    .bal-box-lbl {
-      font-size: 12px;
-      color: #cbd5e1;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .bal-box-val {
-      font-size: 17px;
-      font-weight: 800;
-      direction: ltr;
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .bal-box-val.cash { color: #34d399; }
-    .bal-box-val.bank { color: #38bdf8; }
-    .bal-box-val.neg { color: #fb7185; }
-    @media (max-width: 480px) {
-      .bal-box-val { font-size: 14px; }
-      .bal-box { padding: 9px 10px; }
+      .bal-box { padding:9px 10px; }
     }
   </style>
 </head>
@@ -421,6 +379,16 @@
             <div class="hero-sub">الرصيد المتاح حالياً بعد جميع العمليات</div>
           </div>
           <button class="btn-topup" id="btnQuickTopup">+ تغذية الرصيد</button>
+        </div>
+        <div class="balance-split">
+          <div class="bal-box">
+            <div class="bal-box-lbl">💵 الكاش (نقداً)</div>
+            <div class="bal-box-val cash" id="valCashBal">0 د.ع</div>
+          </div>
+          <div class="bal-box bank">
+            <div class="bal-box-lbl">🏦 الحساب المصرفي (تحويل)</div>
+            <div class="bal-box-val bank" id="valBankBal">0 د.ع</div>
+          </div>
         </div>
       </section>
 
@@ -569,14 +537,16 @@
         <div class="quick-amts" id="quickAmtsRow"></div>
       </div>
 
-      <div class="field-row-2" style="margin-bottom:12px;">
-        <div class="field" style="margin-bottom:0;"><label>التاريخ</label><input type="date" id="inpDate" /></div>
-        <div class="field" style="margin-bottom:0;">
-          <label>طريقة التسليم</label>
-          <div class="method-grid" id="methodPicker">
-            <button type="button" class="method-opt selected" data-method="نقداً">💵 نقداً</button>
-            <button type="button" class="method-opt" data-method="تحويل">📲 تحويل</button>
-          </div>
+      <div class="field">
+        <label>التاريخ</label>
+        <input type="date" id="inpDate" />
+      </div>
+
+      <div class="field">
+        <label>طريقة التسليم</label>
+        <div class="method-grid" id="methodPicker">
+          <button type="button" class="method-opt selected" data-method="نقداً">💵 نقداً</button>
+          <button type="button" class="method-opt" data-method="تحويل">📲 تحويل</button>
         </div>
       </div>
 
@@ -917,10 +887,12 @@
       $('btnAllTime').classList.toggle('active', state.allTime);
       $('chartScope').textContent = state.allTime ? 'الإجمالي الكلي' : `${MONTHS_AR[m]} ${y}`;
 
-      let bal=0, totSav=0, dBor=0, dRep=0, dLen=0, dCol=0;
+      let bal=0, cashBal=0, bankBal=0, totSav=0, dBor=0, dRep=0, dLen=0, dCol=0;
       state.transactions.forEach(t => {
         const amt=Number(t.amount)||0, eff=Number(t.balanceEffect)||0;
         bal += eff;
+        if (String(t.paymentMethod||'').trim() === 'تحويل') bankBal += eff;
+        else cashBal += eff;
         if (isSavingsCat(t.category)) totSav += (eff<0?amt:-amt);
         const a=classifyDebtAction(t);
         if (a==='borrow') dBor+=amt; else if (a==='repay') dRep+=amt; else if (a==='lend') dLen+=amt; else if (a==='collect') dCol+=amt;
@@ -939,7 +911,12 @@
       });
 
       const owedByMe=Math.max(0,dBor-dRep), owedToMe=Math.max(0,dLen-dCol), perLbl=state.allTime?'الإجمالي الكلي':'هذا الشهر';
-      $('valBalance').textContent=fmtIQD(bal); $('valPersonal').textContent=fmtIQD(pPer); $('valGiving').textContent=fmtIQD(pGiv);
+      $('valBalance').textContent=fmtIQD(bal);
+      $('valCashBal').textContent=fmtIQD(cashBal);
+      $('valCashBal').className='bal-box-val '+(cashBal<0?'neg':'cash');
+      $('valBankBal').textContent=fmtIQD(bankBal);
+      $('valBankBal').className='bal-box-val '+(bankBal<0?'neg':'bank');
+      $('valPersonal').textContent=fmtIQD(pPer); $('valGiving').textContent=fmtIQD(pGiv);
       $('valDebtsOwed').textContent=fmtIQD(pDRep); $('valDebtsLent').textContent=fmtIQD(pDLen);
       $('valSavings').textContent=fmtIQD(state.allTime?totSav:pSavNet);
       $('notePersonal').textContent=perLbl; $('noteGiving').textContent=perLbl;
