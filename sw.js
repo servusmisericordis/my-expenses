@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iqd-expenses-pwa-v9';
+const CACHE_NAME = 'iqd-expenses-pwa-v10';
   './',
   './index.html',
   './manifest.json',
